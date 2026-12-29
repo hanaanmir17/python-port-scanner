@@ -1,20 +1,6 @@
+import errno
 import socket
 import threading
-
-# Take input
-target = input("Enter target IP: ")
-original_target = target
-
-# Validate & resolve hostname
-try:
-    target = socket.gethostbyname(target)
-except socket.gaierror:
-    print("Invalid hostname or IP address")
-    exit()
-
-print("\n" + "="*50)
-print(f"Scanning Target: {original_target} ({target})")
-print("="*50)
 
 # Common ports
 ports = {
@@ -32,30 +18,57 @@ ports = {
     3389: "RDP"
 }
 
-# Function to scan ports
-def scan_port(port, service):
-    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.settimeout(1)
+# Windows takes about 2 seconds to report a refused connection
+TIMEOUT_SECONDS = 3
 
-    result = s.connect_ex((target, port))
+
+# Function to check one port
+def scan_port(target, port):
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(TIMEOUT_SECONDS)
+        result = s.connect_ex((target, port))
 
     if result == 0:
-        print(f"[OPEN ] Port {port:<5} | Service: {service}")
-    else:
-        print(f"[CLOSED] Port {port:<5} | Service: {service}")
+        return "OPEN"
+    if result == errno.ECONNREFUSED:
+        return "CLOSED"
+    # No answer: a firewall may be dropping the traffic, or the host is down
+    return "FILTERED"
 
-    s.close()
 
-# Multi-threading for faster scanning
-threads = []
+def print_port(target, port, service):
+    print(f"[{scan_port(target, port):<8}] Port {port:<5} | Service: {service}")
 
-for port, service in ports.items():
-    t = threading.Thread(target=scan_port, args=(port, service))
-    threads.append(t)
-    t.start()
 
-for t in threads:
-    t.join()
+def main():
+    # Take input
+    original_target = input("Enter target IP: ")
 
-print("="*50)
-input("\nScan complete. Press Enter to exit...")
+    # Validate & resolve hostname
+    try:
+        target = socket.gethostbyname(original_target)
+    except socket.gaierror:
+        print("Invalid hostname or IP address")
+        return
+
+    print("\n" + "="*50)
+    print(f"Scanning Target: {original_target} ({target})")
+    print("="*50)
+
+    # Multi-threading for faster scanning
+    threads = []
+
+    for port, service in ports.items():
+        t = threading.Thread(target=print_port, args=(target, port, service))
+        threads.append(t)
+        t.start()
+
+    for t in threads:
+        t.join()
+
+    print("="*50)
+    input("\nScan complete. Press Enter to exit...")
+
+
+if __name__ == "__main__":
+    main()

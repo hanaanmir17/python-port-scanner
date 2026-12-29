@@ -1,7 +1,7 @@
 Python Port Scanner
 
 Description
-This project is a multi-threaded port scanner built using Python. It takes a target IP address or hostname as input and scans a set of commonly used ports to determine whether they are open or closed.
+This project is a multi-threaded port scanner built using Python. It takes a target IP address or hostname as input and scans a set of commonly used ports to determine whether they are open, closed or filtered (no answer).
 
 The script uses socket programming to attempt connections and threading to improve scanning speed.
 
@@ -9,7 +9,7 @@ Features
 - Accepts both IP addresses and hostnames
 - Resolves hostnames to IP addresses
 - Scans multiple ports concurrently using threading
-- Identifies open and closed ports
+- Identifies open, closed and filtered ports
 - Displays associated common services (HTTP, SSH, FTP, etc.)
 
 Technologies Used
@@ -34,9 +34,9 @@ Example Output:
 
 Scanning Target: localhost (127.0.0.1)
 
-[OPEN ] Port 445 | Service: SMB
-[CLOSED] Port 80 | Service: HTTP
-[CLOSED] Port 22 | Service: SSH
+[OPEN    ] Port 445 | Service: SMB
+[CLOSED  ] Port 80 | Service: HTTP
+[CLOSED  ] Port 22 | Service: SSH
 
 
 Notes:
